@@ -180,10 +180,6 @@ The extension installs directly through the Pithagoras portal UI (no host core p
 All extension state is stored in SQLite inside `portal.dataDir()` — no host database tables are read or modified.
 For full REST endpoints, upgrade notes, and standalone `pi --extension` usage, see [docs/portal-extension.md](docs/portal-extension.md).
 
-## License
-
-Licensed under the [Apache License, Version 2.0](LICENSE).
-
 ## Development and validation
 
 Follow [AGENTS.md](AGENTS.md). Technical writing, code, commits, and PRs use English.
@@ -212,7 +208,7 @@ or workspace during migration.
 
 ## License
 
-A project license has not yet been selected. Do not copy Paperclip, pi-corp, or
-other upstream implementation code without reviewing its exact license,
+This project is licensed under the [Apache License, Version 2.0](LICENSE).
+Do not copy upstream implementation code without reviewing its exact license,
 dependencies, required notices, and provenance. Existing public APIs may be
-studied as references; this plan grants no blanket code-reuse permission.
+studied as references.
