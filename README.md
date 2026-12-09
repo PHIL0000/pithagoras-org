@@ -1,4 +1,4 @@
-# pithagoras-organizations
+# pithagoras-org
 
 Native organization, department, project, mission, and agent-work management for Pithagoras.
 
@@ -167,7 +167,7 @@ The extension installs directly through the Pithagoras portal UI (no host core p
 1. Open **Settings → Extensions** in your Pithagoras portal.
 2. Choose **Install by name** (or **Find packages**) and enter:
    ```
-   git:github.com/PHIL0000/pithagoras-organizations@main
+   git:github.com/PHIL0000/pithagoras-org@main
    ```
 3. Wait for Pithagoras to load the package. In the server log you should see:
    `pithagoras-org server half started (dataDir=...)`

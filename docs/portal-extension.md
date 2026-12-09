@@ -49,7 +49,7 @@ repository reachable by the instance (public GitHub or a local mirror).
 
 1. Open **Settings → Extensions → Find packages** (or **Install by name**).
 2. Install `pithagoras-org` from the repository, e.g. by name spec
-   `git:github.com/PHIL0000/pithagoras-organizations@main` (or the branch/tag of the
+   `git:github.com/PHIL0000/pithagoras-org@main` (or the branch/tag of the
    revision under test; built artifacts are committed).
 3. Wait for the portal to load the package; the server half logs
    `pithagoras-org server half started (dataDir=...)`.
