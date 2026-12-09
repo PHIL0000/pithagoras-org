@@ -65,11 +65,11 @@ deploy services, select a license, or broaden permissions.
 
 ## Architecture direction
 
-| Part | Responsibility |
-| --- | --- |
-| Browser half | Native Pithagoras pages/panels for organizations, departments, projects, tasks, and active work |
-| Server half | Validated workflow operations, local persistence, scheduling, reconciliation, and audit events |
-| Pithagoras runtime | Existing agents, native sessions, models, tools, and verified cancellation |
+| Part               | Responsibility                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| Browser half       | Native Pithagoras pages/panels for organizations, departments, projects, tasks, and active work |
+| Server half        | Validated workflow operations, local persistence, scheduling, reconciliation, and audit events  |
+| Pithagoras runtime | Existing agents, native sessions, models, tools, and verified cancellation                      |
 
 Use TypeScript, the supported Pithagoras extension interfaces, and SQLite in the
 extension's private `dataDir()`. Reuse host UI conventions and avoid a second
@@ -91,13 +91,13 @@ is absent, document a minimal upstream proposal; do not silently weaken isolatio
 
 The complete acceptance checklist is in [ROADMAP.md](ROADMAP.md).
 
-| Milestone | Deliverable | Exit condition |
-| --- | --- | --- |
-| M0 — Native execution proof | Minimal test extension and runtime adapter | Correct worker identity, result/error/stop handling, and restart inspection verified on a real host |
-| M1 — Useful manual workspace | Organizations, departments, projects, tasks, execution detail | A task can be assigned, executed, reviewed, and retained across restart through the Pithagoras UI |
-| M2 — Manager-led execution | Scoped workflow tools and automatic result handoff | Two work packages and reviews run consecutively without another human prompt, then verified stop |
-| M3 — Operational hardening | Recovery, export/backup, diagnostics, installation documentation | Failure/restart tests and a realistic bounded project pass |
-| Later | Richer policy, models, integrations, and UI | Added against observed needs, without replacing the runtime layer |
+| Milestone                    | Deliverable                                                      | Exit condition                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| M0 — Native execution proof  | Minimal test extension and runtime adapter                       | Correct worker identity, result/error/stop handling, and restart inspection verified on a real host |
+| M1 — Useful manual workspace | Organizations, departments, projects, tasks, execution detail    | A task can be assigned, executed, reviewed, and retained across restart through the Pithagoras UI   |
+| M2 — Manager-led execution   | Scoped workflow tools and automatic result handoff               | Two work packages and reviews run consecutively without another human prompt, then verified stop    |
+| M3 — Operational hardening   | Recovery, export/backup, diagnostics, installation documentation | Failure/restart tests and a realistic bounded project pass                                          |
+| Later                        | Richer policy, models, integrations, and UI                      | Added against observed needs, without replacing the runtime layer                                   |
 
 **Build and verify M0 before spending time on a full dashboard.** M1 should use a
 simple task list; drag-and-drop boards and elaborate org charts can follow later.
@@ -154,7 +154,7 @@ useful version.
 
 ## Key capabilities
 
-- **Visual Org Chart:** Toggle between *By Departments* (horizontal tree with collapsible sub-departments) and *By Reporting Line* (`reportsTo`), plus organization-level staff/exec memberships.
+- **Visual Org Chart:** Toggle between _By Departments_ (horizontal tree with collapsible sub-departments) and _By Reporting Line_ (`reportsTo`), plus organization-level staff/exec memberships.
 - **Unified Agent Profile:** Click any agent in the chart or directory to inspect `org_my_context`, open or start a chat, edit roles/reporting lines, remove memberships, configure token budgets, or send a direct task.
 - **Direct Agent Messaging & Quick-Task:** Use **⚡ Ask Agent** to dispatch a tracked task without creating a mission, or jump straight into a direct agent chat.
 - **Projects, Missions & Autonomous Manager Loop:** Link projects to departments and real workspace directories, track missions with `maxTasks`/`maxRetries`, task dependencies (`dependsOnTaskId`), and automatic worker → independent reviewer → manager handoffs.
@@ -183,36 +183,3 @@ For full REST endpoints, upgrade notes, and standalone `pi --extension` usage, s
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
-
-## Development and validation
-
-Follow [AGENTS.md](AGENTS.md). Technical writing, code, commits, and PRs use English.
-Public examples and documentation must be generic and contain no personal or
-private deployment information.
-
-The toolchain is intentionally small: TypeScript typecheck (`tsc --noEmit`),
-unit tests (`node --test test/*.test.ts`), the portal build (`npm run build`),
-and the M0 lifecycle/real-host check scripts. Commands are documented per
-milestone. Distinguish unit tests, mocked runtime tests, and observed
-native-host integration results. Never present a mock as proof of real
-identity isolation or cancellation.
-
-During bootstrap, the assigned developer may implement M0 directly in a separate
-checkout. Do not claim that a manager delegated through this extension before the
-native delegation capability exists and has passed its acceptance checks.
-
-## Migration
-
-Keep existing agent identities and credentials separate from this repository.
-Back up legacy task data before cutover. Move organization/project metadata and
-open work deliberately; historical chat migration is not an M0 dependency. Retire
-legacy orchestration services only after the native workflow and
-stop/recovery tests pass. Do not run competing schedulers against the same worker
-or workspace during migration.
-
-## License
-
-A project license has not yet been selected. Do not copy Paperclip, pi-corp, or
-other upstream implementation code without reviewing its exact license,
-dependencies, required notices, and provenance. Existing public APIs may be
-studied as references; this plan grants no blanket code-reuse permission.
