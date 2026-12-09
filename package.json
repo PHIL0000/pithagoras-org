@@ -1,0 +1,51 @@
+{
+  "name": "pithagoras-org",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "Native Pithagoras extension for organizations, departments, projects, tasks and verified agent dispatch, with an organization workspace UI in the portal.",
+  "keywords": [
+    "pi-package",
+    "pithagoras",
+    "organization",
+    "departments",
+    "projects",
+    "tasks",
+    "agent-orchestration"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "pi": {
+    "extensions": [],
+    "skills": [],
+    "prompts": []
+  },
+  "pithagoras": {
+    "client": "./web/client.js",
+    "style": "./web/client.css",
+    "server": "./server.js"
+  },
+  "files": [
+    "web",
+    "server.js",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "m0:lifecycle": "node scripts/m0-lifecycle-check.ts",
+    "m0:real-host": "node scripts/m0-real-host-check.ts"
+  },
+  "devDependencies": {
+    "@pithagoras/extension-api": "^0.3.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/react": "^18.3.32",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}
