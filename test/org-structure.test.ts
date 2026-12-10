@@ -332,3 +332,48 @@ test("folder order persists per organization", () => {
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
+
+test("moving membership between org level and department preserves long role, responsibilities, reporting line, and org description", () => {
+	const { dir, store, workspace } = setup();
+	try {
+		const longOrgDesc = "Synthetic organization description ".repeat(8).trim();
+		const longRole = "Principal Distributed Systems & Security Architecture Lead";
+		const org = workspace.createOrganization("Synthetic Org", longOrgDesc);
+		const dept = workspace.createDepartment(org.id, "Platform");
+		workspace.addMembership("agent-lead", dept.id, "Director");
+
+		// Genuine organization-level membership must not create any synthetic department.
+		const orgMember = workspace.addMembership("agent-staff", null, longRole, "Cross-cutting technical governance", {
+			organizationId: org.id,
+			reportsToAgentId: "agent-lead",
+		});
+		assert.equal(orgMember.departmentId, null);
+		assert.equal(workspace.listDepartments(org.id).length, 1);
+
+		// Move org-level -> department while omitting role/description/reportsTo: all fields stay intact.
+		const inDept = workspace.updateMembership(orgMember.id, { departmentId: dept.id });
+		assert.equal(inDept.departmentId, dept.id);
+		assert.equal(inDept.role, longRole);
+		assert.equal(inDept.description, "Cross-cutting technical governance");
+		assert.equal(inDept.reportsToAgentId, "agent-lead");
+
+		// Move department -> org-level again: fields still preserved and no synthetic department created.
+		const backToOrg = workspace.updateMembership(orgMember.id, { departmentId: null });
+		assert.equal(backToOrg.departmentId, null);
+		assert.equal(backToOrg.role, longRole);
+		assert.equal(backToOrg.description, "Cross-cutting technical governance");
+		assert.equal(backToOrg.reportsToAgentId, "agent-lead");
+		assert.equal(workspace.listDepartments(org.id).length, 1);
+
+		// Organization description remains available via getOrganization and getAgentContext.
+		const updatedDesc = "Updated synthetic organization description for settings and agent context.";
+		workspace.updateOrganization(org.id, { description: updatedDesc });
+		assert.equal(workspace.getOrganization(org.id)?.description, updatedDesc);
+		const ctx = workspace.getAgentContext("agent-staff");
+		assert.equal(ctx.organizations[0]?.description, updatedDesc);
+		assert.equal(ctx.organizationMemberships[0]?.role, longRole);
+	} finally {
+		store.close();
+		rmSync(dir, { recursive: true, force: true });
+	}
+});

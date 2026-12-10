@@ -633,15 +633,12 @@ function OrganizationPage({ portal }: { portal: Portal }) {
 				<>
 					<PageHeader
 						icon={<OrgNavIcon />}
+						description={null}
 						title={
 							<span style={{ display: "inline-flex", alignItems: "center", gap: "0.55rem" }}>
 								{activeOrg.name}
 								<span className={`porg-state porg-state-${activeOrg.state}`}>{activeOrg.state}</span>
 							</span>
-						}
-						description={
-							activeOrg.description ||
-							"Manage departments, assign existing Pithagoras agents with clear roles, organize project teams, and steer missions."
 						}
 						action={
 							<div className="porg-toolbar-actions">
@@ -713,7 +710,6 @@ function OrganizationPage({ portal }: { portal: Portal }) {
 								<div className="porg-tree">
 									<div className="porg-tree-root">
 										<p className="porg-tree-root-title">{activeOrg.name}</p>
-										{activeOrg.description && <p className="porg-card-sub">{activeOrg.description}</p>}
 										<div className="porg-meta-line" style={{ justifyContent: "center", marginTop: "0.45rem" }}>
 											<span>{departments.length} departments</span>
 											<span>·</span>
@@ -721,6 +717,44 @@ function OrganizationPage({ portal }: { portal: Portal }) {
 											<span>·</span>
 											<span>{projects.length} projects</span>
 										</div>
+										{chartMode === "departments" && orgLevelMemberships.length > 0 && (
+											<div className="porg-org-members-strip">
+												<div className="porg-meta-line" style={{ justifyContent: "space-between" }}>
+													<strong>Direct Organization Members ({orgLevelMemberships.length})</strong>
+													<button
+														type="button"
+														className="porg-btn porg-btn-sm"
+														onClick={() => setModal({ kind: "add-dept-member", dept: null, orgLevel: true })}
+													>
+														+ Assign Agent
+													</button>
+												</div>
+												<div className="porg-org-members-list">
+													{orgLevelMemberships.map((member) => (
+														<button
+															key={member.id}
+															type="button"
+															className="porg-org-member-pill"
+															onClick={() => setModal({ kind: "agent-profile", agentId: member.agentId })}
+															title={member.role ? `${member.agentId} — ${member.role}` : member.agentId}
+														>
+															<span className={`porg-dot ${busyAgentIds.has(member.agentId) ? "is-busy" : ""}`} />
+															<strong>{member.agentId}</strong>
+															{member.role && (
+																<span className="porg-badge porg-badge-accent" title={member.role}>
+																	{member.role}
+																</span>
+															)}
+															{member.reportsToAgentId && (
+																<span className="porg-badge" title={`Reports to ${member.reportsToAgentId}`}>
+																	→ {member.reportsToAgentId}
+																</span>
+															)}
+														</button>
+													))}
+												</div>
+											</div>
+										)}
 									</div>
 
 									{chartMode === "reporting" ? (
@@ -739,52 +773,6 @@ function OrganizationPage({ portal }: { portal: Portal }) {
 										)
 									) : (
 										<>
-											{/* Organization-level agents (staff / exec / org pool) */}
-											{orgLevelMemberships.length > 0 && (
-												<>
-													<div className="porg-tree-stem" />
-													<div className="porg-org-pool">
-														<div className="porg-card-head">
-															<div>
-																<h3 className="porg-card-title">
-																	Organization Level (Staff / Exec / Pool)
-																	<span className="porg-badge">{orgLevelMemberships.length}</span>
-																</h3>
-																<p className="porg-card-sub">
-																	Directly assigned to {activeOrg.name} without a department.
-																</p>
-															</div>
-															<button
-																type="button"
-																className="porg-btn porg-btn-sm"
-																onClick={() => setModal({ kind: "add-dept-member", dept: null, orgLevel: true })}
-															>
-																+ Assign Agent
-															</button>
-														</div>
-														<div className="porg-org-pool-grid">
-															{orgLevelMemberships.map((member) => (
-																<OrgAgentRow
-																	key={member.id}
-																	portal={portal}
-																	member={member}
-																	department={null}
-																	compact
-																	live={busyAgentIds.has(member.agentId)}
-																	chatId={agentChatIds.get(member.agentId)}
-																	onInspectAgent={(agentId) => setModal({ kind: "agent-profile", agentId })}
-																	onEdit={() => setModal({ kind: "edit-dept-member", dept: null, membership: member })}
-																	onRemove={async () => {
-																		if (await apiCall(`/memberships/${encodeURIComponent(member.id)}`, "DELETE")) reloadAll();
-																	}}
-																	formBusy={busy}
-																/>
-															))}
-														</div>
-													</div>
-												</>
-											)}
-
 											{departments.length === 0 && orgLevelMemberships.length === 0 ? (
 												<div style={{ marginTop: "1.25rem", textAlign: "center" }}>
 													<p className="porg-card-sub">No departments yet. Start by adding your first department (e.g. Engineering, Product, QA).</p>
@@ -880,10 +868,49 @@ function OrganizationPage({ portal }: { portal: Portal }) {
 										Define departments, appoint department managers, and assign Pithagoras agents with clear roles and responsibilities.
 									</p>
 								</div>
-								<button type="button" className="porg-btn porg-btn-primary" onClick={() => setModal({ kind: "create-dept" })}>
-									+ New Department
-								</button>
+								<div className="porg-toolbar-actions">
+									<button type="button" className="porg-btn" onClick={() => setModal({ kind: "add-dept-member", dept: null, orgLevel: true })}>
+										+ Org-Level Agent
+									</button>
+									<button type="button" className="porg-btn porg-btn-primary" onClick={() => setModal({ kind: "create-dept" })}>
+										+ New Department
+									</button>
+								</div>
 							</div>
+
+							{orgLevelMemberships.length > 0 && (
+								<div className="porg-card">
+									<div className="porg-card-head">
+										<div>
+											<h3 className="porg-card-title">
+												Direct Organization Members
+												<span className="porg-badge">{orgLevelMemberships.length}</span>
+											</h3>
+											<p className="porg-card-sub">
+												Assigned directly to {activeOrg.name} without a department.
+											</p>
+										</div>
+									</div>
+									<div className="porg-roster">
+										{orgLevelMemberships.map((member) => (
+											<OrgAgentRow
+												key={member.id}
+												portal={portal}
+												member={member}
+												department={null}
+												live={busyAgentIds.has(member.agentId)}
+												chatId={agentChatIds.get(member.agentId)}
+												onInspectAgent={(agentId) => setModal({ kind: "agent-profile", agentId })}
+												onEdit={() => setModal({ kind: "edit-dept-member", dept: null, membership: member })}
+												onRemove={async () => {
+													if (await apiCall(`/memberships/${encodeURIComponent(member.id)}`, "DELETE")) reloadAll();
+												}}
+												formBusy={busy}
+											/>
+										))}
+									</div>
+								</div>
+							)}
 
 							{departments.length === 0 ? (
 								<div className="porg-card">
@@ -2138,6 +2165,15 @@ function OrganizationPage({ portal }: { portal: Portal }) {
 			{/* MODALS */}
 			{modal && (
 				<OrgModals
+					key={
+						modal.kind === "edit-dept-member"
+							? `edit-dept-member-${modal.membership.id}`
+							: modal.kind === "agent-profile"
+								? `agent-profile-${modal.agentId}`
+								: modal.kind === "quick-task"
+									? `quick-task-${modal.preselectAgentId ?? ""}`
+									: modal.kind
+					}
 					portal={portal}
 					modal={modal}
 					activeOrg={activeOrg}
@@ -2225,8 +2261,16 @@ function OrgAgentRow({
 							{member.agentId}
 						</button>
 						{isManager && <span className="porg-badge porg-badge-manager">Manager</span>}
-						{!isManager && member.role && <span className="porg-badge porg-badge-accent">{member.role}</span>}
-						{isManager && managerRole && managerRole !== "Manager" && <span className="porg-badge porg-badge-accent">{managerRole}</span>}
+						{!isManager && member.role && (
+							<span className="porg-badge porg-badge-accent" title={member.role}>
+								{member.role}
+							</span>
+						)}
+						{isManager && managerRole && managerRole !== "Manager" && (
+							<span className="porg-badge porg-badge-accent" title={managerRole}>
+								{managerRole}
+							</span>
+						)}
 						{member.reportsToAgentId && <span className="porg-badge" title="Reporting line">→ {member.reportsToAgentId}</span>}
 						{department === null && <span className="porg-badge">org level</span>}
 					</span>
@@ -2377,7 +2421,9 @@ function DeptBranch({
 									</button>
 									<span className="porg-badge porg-badge-manager">Manager</span>
 									{managerMembership?.role && managerMembership.role !== "Manager" && (
-										<span className="porg-badge porg-badge-accent">{managerMembership.role}</span>
+										<span className="porg-badge porg-badge-accent" title={managerMembership.role}>
+											{managerMembership.role}
+										</span>
 									)}
 									{managerMembership?.reportsToAgentId && (
 										<span className="porg-badge" title="Reporting line">→ {managerMembership.reportsToAgentId}</span>
@@ -2529,7 +2575,7 @@ function ReportingTree({
 			new Set(
 				[
 					...managedDepts.map((d) => d.name),
-					...agentMemberships.map((m) => (m.departmentId ? deptById.get(m.departmentId)?.name : "Org Level")).filter(Boolean),
+					...agentMemberships.map((m) => (m.departmentId ? deptById.get(m.departmentId)?.name : "Direct Org Member")).filter(Boolean),
 				] as string[],
 			),
 		);
@@ -2548,10 +2594,14 @@ function ReportingTree({
 							<div className="porg-meta-line">
 								{managedDepts.length > 0 && <span className="porg-badge porg-badge-manager">Manager</span>}
 								{roles.map((r) => (
-									<span key={r} className="porg-badge porg-badge-accent">{r}</span>
+									<span key={r} className="porg-badge porg-badge-accent" title={r}>
+										{r}
+									</span>
 								))}
 								{deptNames.map((dn) => (
-									<span key={dn} className="porg-badge">{dn}</span>
+									<span key={dn} className="porg-badge" title={dn}>
+										{dn}
+									</span>
 								))}
 							</div>
 						</div>
@@ -3414,32 +3464,6 @@ function OrgModals({
 					<Field label="Description / Purpose">
 						<textarea className="porg-textarea" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What this organization builds and operates" />
 					</Field>
-					<div className="porg-form-row">
-						<Field label="Max Tasks (1-50)">
-							<input className="porg-input" type="number" min={1} max={50} value={maxTasksVal} onChange={(e) => setMaxTasksVal(e.target.value)} />
-						</Field>
-						<Field label="Max Retries per Task (0-10)">
-							<input className="porg-input" type="number" min={0} max={10} value={maxRetriesVal} onChange={(e) => setMaxRetriesVal(e.target.value)} />
-						</Field>
-					</div>
-					<div className="porg-form-row">
-						<Field label="Token Budget (optional)">
-							<input
-								className="porg-input"
-								type="number"
-								min={1}
-								value={budgetTokensVal}
-								onChange={(e) => setBudgetTokensVal(e.target.value)}
-								placeholder="Unlimited"
-							/>
-						</Field>
-						<Field label="Approval Gate">
-							<label className="porg-meta-line" style={{ cursor: "pointer", paddingTop: "0.45rem" }}>
-								<input type="checkbox" checked={requireApprovalVal} onChange={(e) => setRequireApprovalVal(e.target.checked)} />
-								<span>Require approval before running</span>
-							</label>
-						</Field>
-					</div>
 					{isEdit && (
 						<Field label="Lifecycle State">
 							<Select<string>
@@ -3557,32 +3581,6 @@ function OrgModals({
 							]}
 						/>
 					</Field>
-					<div className="porg-form-row">
-						<Field label="Max Tasks (1-50)">
-							<input className="porg-input" type="number" min={1} max={50} value={maxTasksVal} onChange={(e) => setMaxTasksVal(e.target.value)} />
-						</Field>
-						<Field label="Max Retries per Task (0-10)">
-							<input className="porg-input" type="number" min={0} max={10} value={maxRetriesVal} onChange={(e) => setMaxRetriesVal(e.target.value)} />
-						</Field>
-					</div>
-					<div className="porg-form-row">
-						<Field label="Token Budget (optional)">
-							<input
-								className="porg-input"
-								type="number"
-								min={1}
-								value={budgetTokensVal}
-								onChange={(e) => setBudgetTokensVal(e.target.value)}
-								placeholder="Unlimited"
-							/>
-						</Field>
-						<Field label="Approval Gate">
-							<label className="porg-meta-line" style={{ cursor: "pointer", paddingTop: "0.45rem" }}>
-								<input type="checkbox" checked={requireApprovalVal} onChange={(e) => setRequireApprovalVal(e.target.checked)} />
-								<span>Require approval before running</span>
-							</label>
-						</Field>
-					</div>
 					{isEdit && (
 						<Field label="State">
 							<Select<string>
@@ -3597,33 +3595,7 @@ function OrgModals({
 					)}
 					<div className="porg-row-actions" style={{ justifyContent: "space-between" }}>
 						<div>
-							<div className="porg-form-row">
-						<Field label="Max Tasks (1-50)">
-							<input className="porg-input" type="number" min={1} max={50} value={maxTasksVal} onChange={(e) => setMaxTasksVal(e.target.value)} />
-						</Field>
-						<Field label="Max Retries per Task (0-10)">
-							<input className="porg-input" type="number" min={0} max={10} value={maxRetriesVal} onChange={(e) => setMaxRetriesVal(e.target.value)} />
-						</Field>
-					</div>
-					<div className="porg-form-row">
-						<Field label="Token Budget (optional)">
-							<input
-								className="porg-input"
-								type="number"
-								min={1}
-								value={budgetTokensVal}
-								onChange={(e) => setBudgetTokensVal(e.target.value)}
-								placeholder="Unlimited"
-							/>
-						</Field>
-						<Field label="Approval Gate">
-							<label className="porg-meta-line" style={{ cursor: "pointer", paddingTop: "0.45rem" }}>
-								<input type="checkbox" checked={requireApprovalVal} onChange={(e) => setRequireApprovalVal(e.target.checked)} />
-								<span>Require approval before running</span>
-							</label>
-						</Field>
-					</div>
-					{isEdit && (
+							{isEdit && (
 								<button
 									type="button"
 									className="porg-btn porg-btn-danger"
@@ -3740,32 +3712,6 @@ function OrgModals({
 							</Field>
 						</>
 					)}
-					<div className="porg-form-row">
-						<Field label="Max Tasks (1-50)">
-							<input className="porg-input" type="number" min={1} max={50} value={maxTasksVal} onChange={(e) => setMaxTasksVal(e.target.value)} />
-						</Field>
-						<Field label="Max Retries per Task (0-10)">
-							<input className="porg-input" type="number" min={0} max={10} value={maxRetriesVal} onChange={(e) => setMaxRetriesVal(e.target.value)} />
-						</Field>
-					</div>
-					<div className="porg-form-row">
-						<Field label="Token Budget (optional)">
-							<input
-								className="porg-input"
-								type="number"
-								min={1}
-								value={budgetTokensVal}
-								onChange={(e) => setBudgetTokensVal(e.target.value)}
-								placeholder="Unlimited"
-							/>
-						</Field>
-						<Field label="Approval Gate">
-							<label className="porg-meta-line" style={{ cursor: "pointer", paddingTop: "0.45rem" }}>
-								<input type="checkbox" checked={requireApprovalVal} onChange={(e) => setRequireApprovalVal(e.target.checked)} />
-								<span>Require approval before running</span>
-							</label>
-						</Field>
-					</div>
 					{isEdit && (
 						<Field label="Department Assignment" hint="Move the membership to another department of this organization, or to organization level">
 							<Select<string>
@@ -3890,32 +3836,6 @@ function OrgModals({
 							/>
 						)}
 					</Field>
-					<div className="porg-form-row">
-						<Field label="Max Tasks (1-50)">
-							<input className="porg-input" type="number" min={1} max={50} value={maxTasksVal} onChange={(e) => setMaxTasksVal(e.target.value)} />
-						</Field>
-						<Field label="Max Retries per Task (0-10)">
-							<input className="porg-input" type="number" min={0} max={10} value={maxRetriesVal} onChange={(e) => setMaxRetriesVal(e.target.value)} />
-						</Field>
-					</div>
-					<div className="porg-form-row">
-						<Field label="Token Budget (optional)">
-							<input
-								className="porg-input"
-								type="number"
-								min={1}
-								value={budgetTokensVal}
-								onChange={(e) => setBudgetTokensVal(e.target.value)}
-								placeholder="Unlimited"
-							/>
-						</Field>
-						<Field label="Approval Gate">
-							<label className="porg-meta-line" style={{ cursor: "pointer", paddingTop: "0.45rem" }}>
-								<input type="checkbox" checked={requireApprovalVal} onChange={(e) => setRequireApprovalVal(e.target.checked)} />
-								<span>Require approval before running</span>
-							</label>
-						</Field>
-					</div>
 					{isEdit && (
 						<Field label="State">
 							<Select<string>
@@ -3930,33 +3850,7 @@ function OrgModals({
 					)}
 					<div className="porg-row-actions" style={{ justifyContent: "space-between" }}>
 						<div>
-							<div className="porg-form-row">
-						<Field label="Max Tasks (1-50)">
-							<input className="porg-input" type="number" min={1} max={50} value={maxTasksVal} onChange={(e) => setMaxTasksVal(e.target.value)} />
-						</Field>
-						<Field label="Max Retries per Task (0-10)">
-							<input className="porg-input" type="number" min={0} max={10} value={maxRetriesVal} onChange={(e) => setMaxRetriesVal(e.target.value)} />
-						</Field>
-					</div>
-					<div className="porg-form-row">
-						<Field label="Token Budget (optional)">
-							<input
-								className="porg-input"
-								type="number"
-								min={1}
-								value={budgetTokensVal}
-								onChange={(e) => setBudgetTokensVal(e.target.value)}
-								placeholder="Unlimited"
-							/>
-						</Field>
-						<Field label="Approval Gate">
-							<label className="porg-meta-line" style={{ cursor: "pointer", paddingTop: "0.45rem" }}>
-								<input type="checkbox" checked={requireApprovalVal} onChange={(e) => setRequireApprovalVal(e.target.checked)} />
-								<span>Require approval before running</span>
-							</label>
-						</Field>
-					</div>
-					{isEdit && (
+							{isEdit && (
 								<button
 									type="button"
 									className="porg-btn porg-btn-danger"
@@ -4177,33 +4071,7 @@ function OrgModals({
 					)}
 					<div className="porg-row-actions" style={{ justifyContent: "space-between" }}>
 						<div>
-							<div className="porg-form-row">
-						<Field label="Max Tasks (1-50)">
-							<input className="porg-input" type="number" min={1} max={50} value={maxTasksVal} onChange={(e) => setMaxTasksVal(e.target.value)} />
-						</Field>
-						<Field label="Max Retries per Task (0-10)">
-							<input className="porg-input" type="number" min={0} max={10} value={maxRetriesVal} onChange={(e) => setMaxRetriesVal(e.target.value)} />
-						</Field>
-					</div>
-					<div className="porg-form-row">
-						<Field label="Token Budget (optional)">
-							<input
-								className="porg-input"
-								type="number"
-								min={1}
-								value={budgetTokensVal}
-								onChange={(e) => setBudgetTokensVal(e.target.value)}
-								placeholder="Unlimited"
-							/>
-						</Field>
-						<Field label="Approval Gate">
-							<label className="porg-meta-line" style={{ cursor: "pointer", paddingTop: "0.45rem" }}>
-								<input type="checkbox" checked={requireApprovalVal} onChange={(e) => setRequireApprovalVal(e.target.checked)} />
-								<span>Require approval before running</span>
-							</label>
-						</Field>
-					</div>
-					{isEdit && (
+							{isEdit && (
 								<button
 									type="button"
 									className="porg-btn porg-btn-danger"
