@@ -904,7 +904,9 @@ function OrganizationPage({ portal }: { portal: Portal }) {
 															{dept.name}
 															{dept.state === "archived" && <span className="porg-state porg-state-archived">archived</span>}
 														</h3>
-														<p className="porg-card-sub">{dept.purpose || "No department purpose set yet."}</p>
+														<p className="porg-card-sub porg-clamp-2" title={dept.purpose || undefined}>
+															{dept.purpose || "No department purpose set yet."}
+														</p>
 													</div>
 													<div className="porg-row-actions">
 														<button
@@ -966,7 +968,11 @@ function OrganizationPage({ portal }: { portal: Portal }) {
 																				<span className="porg-badge porg-badge-manager">Manager</span>
 																			)}
 																		</span>
-																		{member.description && <span className="porg-member-desc">{member.description}</span>}
+																		{member.description && (
+																			<span className="porg-member-desc porg-clamp-2" title={member.description}>
+																				{member.description}
+																			</span>
+																		)}
 																	</div>
 																</div>
 																<div className="porg-row-actions">
@@ -2224,7 +2230,11 @@ function OrgAgentRow({
 						{member.reportsToAgentId && <span className="porg-badge" title="Reporting line">→ {member.reportsToAgentId}</span>}
 						{department === null && <span className="porg-badge">org level</span>}
 					</span>
-					{member.description && <span className="porg-member-desc">{member.description}</span>}
+					{!compact && member.description && (
+						<span className="porg-member-desc porg-clamp-2" title={member.description}>
+							{member.description}
+						</span>
+					)}
 				</div>
 			</div>
 			{!compact && (
@@ -2333,7 +2343,11 @@ function DeptBranch({
 							{dept.name}
 							{dept.state === "archived" && <span className="porg-state porg-state-archived">archived</span>}
 						</h3>
-						{dept.purpose && <p className="porg-card-sub">{dept.purpose}</p>}
+						{dept.purpose && (
+							<p className="porg-card-sub porg-clamp-2" title={dept.purpose}>
+								{dept.purpose}
+							</p>
+						)}
 					</div>
 					<div className="porg-row-actions">
 						<button type="button" className="porg-btn porg-btn-sm" title="Add sub-department" onClick={() => onAddSubDept(dept)}>
@@ -2369,7 +2383,6 @@ function DeptBranch({
 										<span className="porg-badge" title="Reporting line">→ {managerMembership.reportsToAgentId}</span>
 									)}
 								</span>
-								{managerMembership?.description && <span className="porg-member-desc">{managerMembership.description}</span>}
 							</div>
 						</div>
 					) : (
